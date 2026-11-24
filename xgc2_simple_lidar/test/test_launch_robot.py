@@ -60,11 +60,21 @@ class LaunchRobotTest(unittest.TestCase):
         self.assertIn('robot_description_param:=/ugv7/robot_description', arguments)
         self.assertIn('frame_prefix:=ugv7/', arguments)
         self.assertIn('z:=0.181', arguments)
-        self.assertIn('enable_lidar:=true', arguments)
-        self.assertIn('enable_camera:=false', arguments)
+        self.assertIn('enable_simple_lidar:=false', arguments)
+        self.assertFalse(any(arg.startswith(('enable_lidar:=', 'enable_camera:=')) for arg in arguments))
         self.assertIn('run_mode:=simulation', arguments)
         self.assertFalse(any(arg.startswith(('target_id:=', 'simulation_service_ref_json:='))
                              for arg in arguments))
+
+    def test_xsim_frame_metadata_is_accepted_without_changing_gazebo_arguments(self):
+        row = copy.deepcopy(ROBOT)
+        lidar = {'enabled': True, 'acceleration': 'cpu', 'mode': 'raycast'}
+        row['binding']['simulationSensors']['simpleLidar'] = lidar
+        value = {'robot': row, 'runMode': 'simulation'}
+        native = self.launch(value=value)
+        for frame in ('body_attached', 'world_aligned'):
+            lidar['scanFrame'] = frame
+            self.assertEqual(self.launch(value=value), native)
 
     def test_old_world_input_and_missing_robot_are_rejected(self):
         for value in ({}, {'robot': ROBOT}, {'runMode': 'simulation'},
@@ -107,7 +117,7 @@ class LaunchRobotTest(unittest.TestCase):
 
     def test_namespace_and_frozen_parameter_overrides_are_rejected(self):
         for options in ({'namespace': '/ugv8'}, {'extra': ('ns:=other',)},
-                        {'extra': ('enable_lidar:=false',)}, {'extra': ('model_name:=other',)},
+                        {'extra': ('enable_simple_lidar:=true',)}, {'extra': ('model_name:=other',)},
                         {'extra': ('run_mode:=physical',)}):
             with self.subTest(options=options), redirect_stderr(io.StringIO()), \
                     self.assertRaises(SystemExit) as raised:
@@ -130,8 +140,8 @@ class LaunchRobotTest(unittest.TestCase):
         del robot['binding']['simulationSensors']
         del robot['binding']['scout']
         _, arguments = self.launch(value={'robot': robot, 'runMode': 'simulation'})
-        for assignment in ('enable_simple_lidar:=false', 'enable_lidar:=false', 'enable_camera:=false'):
-            self.assertIn(assignment, arguments)
+        self.assertIn('enable_simple_lidar:=false', arguments)
+        self.assertFalse(any(arg.startswith(('enable_lidar:=', 'enable_camera:=')) for arg in arguments))
 
     def test_kind_mismatch_and_bad_pose_are_usage_errors(self):
         for field, value in (('kind', 'mecanum_ugv'), ('x', float('nan'))):

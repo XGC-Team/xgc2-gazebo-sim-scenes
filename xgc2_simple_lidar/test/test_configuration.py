@@ -49,6 +49,18 @@ class ConfigurationTest(unittest.TestCase):
     def test_mecanum_parameters_keep_the_launch_contract(self):
         self.assertEqual(robot_parameters(MECANUM_ROW, 'mecanum', 'simulation'), COMMON_PARAMETERS)
 
+    def test_retained_xsim_scan_axes_leave_native_gazebo_mount_in_effect(self):
+        lidar = {'enabled': True, 'mode': 'raycast', 'acceleration': 'cpu'}
+        row = copy.deepcopy(SCOUT_ROW)
+        row['binding']['simulationSensors'] = {'simpleLidar': lidar}
+        expected = robot_parameters(row, 'scout', 'simulation')
+        for frame in ('body_attached', 'world_aligned'):
+            lidar['scanFrame'] = frame
+            self.assertEqual(robot_parameters(row, 'scout', 'simulation'), expected)
+        lidar['scanFrame'] = 'map'
+        with self.assertRaisesRegex(ValueError, 'scanFrame'):
+            robot_parameters(row, 'scout', 'simulation')
+
     def test_omitted_simulation_sensors_use_surface_defaults(self):
         defaults = {'enable_simple_lidar': False, 'simple_lidar_acceleration': 'gpu',
                     'simple_lidar_rate_hz': 10, 'simple_lidar_range_meters': 20,

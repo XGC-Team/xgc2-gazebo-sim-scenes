@@ -71,10 +71,10 @@ TEST(ScanSchedule, MissingParentDefersOneScanAndSkipsMissedPeriods) {
 
 TEST(ScanSchedule, NamesAndPeriodsDeterminePhaseIndependentlyOfLoadOrder) {
     const double phase = ScanSchedule::SensorPhase(0.25, "uav7::base_link");
-    EXPECT_GE(phase, 0.0);
+    EXPECT_LE(0.0, phase);
     EXPECT_LT(phase, 0.25);
-    EXPECT_DOUBLE_EQ(phase * 2, ScanSchedule::SensorPhase(0.5, "uav7::base_link"));
-    EXPECT_DOUBLE_EQ(phase, ScanSchedule::SensorPhase(0.25, "uav7::base_link"));
+    EXPECT_EQ(phase * 2, ScanSchedule::SensorPhase(0.5, "uav7::base_link"));
+    EXPECT_EQ(phase, ScanSchedule::SensorPhase(0.25, "uav7::base_link"));
 }
 
 int main(int argc, char** argv) {

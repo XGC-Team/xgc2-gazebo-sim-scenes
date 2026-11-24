@@ -214,7 +214,7 @@ if(CATKIN_ENABLE_TESTING)
     target_compile_features(xgc2_gazebo_scene_native_logging_test PUBLIC cxx_std_17)
     target_compile_options(xgc2_gazebo_scene_native_logging_test PRIVATE -Wall -Wextra -Wpedantic)
     target_include_directories(xgc2_gazebo_scene_native_logging_test PRIVATE include ${GAZEBO_INCLUDE_DIRS})
-    target_link_libraries(xgc2_gazebo_scene_native_logging_test ${GAZEBO_LIBRARIES} Boost::filesystem Boost::system)
+    target_link_libraries(xgc2_gazebo_scene_native_logging_test ${GAZEBO_LIBRARIES} Boost::filesystem Boost::system gtest_main)
   endif()
 
   catkin_add_gtest(xgc2_gazebo_scene_model_index_test test/model_index_test.cpp)

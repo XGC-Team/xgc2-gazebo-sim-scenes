@@ -70,9 +70,12 @@ def surface_parameters(sensors):
     lidar = {'enabled': authored} if isinstance(authored, bool) else authored
     if not isinstance(lidar, dict) or not isinstance(lidar.get('enabled', False), bool):
         raise ValueError('simpleLidar must be a boolean or sensor configuration')
-    if lidar.keys() - {'enabled', 'bodyReturns', 'mode', 'preset', 'acceleration', 'rateHz', 'rangeMeters',
+    if lidar.keys() - {'enabled', 'bodyReturns', 'mode', 'scanFrame', 'preset', 'acceleration', 'rateHz', 'rangeMeters',
                        'hFovDeg', 'vFovDeg', 'hRes', 'vRes', 'publishBeams'}:
         raise ValueError('unknown simpleLidar field')
+    # scanFrame is retained XSim authoring metadata. Gazebo always uses the mounted sensor.
+    if lidar.get('scanFrame', 'body_attached') not in ('body_attached', 'world_aligned'):
+        raise ValueError('invalid simpleLidar.scanFrame')
     if lidar.get('mode', '') not in ('', 'raycast'):
         raise ValueError('Gazebo simpleLidar.mode supports raycast only')
     if lidar.get('preset', '') != '':

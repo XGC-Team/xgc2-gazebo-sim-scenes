@@ -126,9 +126,9 @@ the `scout` (`scout_mini`) and `mecanum` (`mecanum_ugv`) native profiles. It use
 top-level `slotId` as `model_name`, top-level `namespace` for ROS names, and
 `binding.initialPose` for `x`, `y`, `z` and `yaw`. Lidar settings come from
 `binding.simulationSensors`; omission uses the surface defaults with the
-sensor disabled. Scout's `enable_lidar` and `enable_camera` come from
-`binding.scout.lidarSimulationEnabled` and
-`binding.scout.imageSimulationEnabled`, each defaulting to false when omitted.
+sensor disabled. Gazebo always uses the body-mounted native lidar. The launcher
+accepts either retained XSim `scanFrame` value when reading a saved slot and
+rejects unknown frame names. The shared sensor switch is `enable_simple_lidar`.
 The Scout `run_mode` launch parameter comes from the session wrapper's `runMode`.
 Rows without the required freezer fields are rejected with a usage error
 (exit 2) naming the missing field.
